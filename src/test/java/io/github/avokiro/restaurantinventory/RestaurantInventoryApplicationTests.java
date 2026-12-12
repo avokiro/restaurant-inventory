@@ -1,4 +1,4 @@
-package net.avokiro.restaurantinventory;
+package io.github.avokiro.restaurantinventory;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
