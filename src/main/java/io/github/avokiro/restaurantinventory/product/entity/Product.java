@@ -8,13 +8,11 @@ import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
 
+import java.math.BigDecimal;
+
 @Getter
 @Entity
-@Table(
-        name = "products",
-        indexes = @Index(name = "idx_product_name", columnList = "name", unique = true),
-        check = @CheckConstraint(name = "ck_products_name_not_blank", constraint = "name ~ '[^[:space:]]'")
-)
+@Table(name = "products")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class Product {
@@ -26,11 +24,27 @@ public class Product {
     @Column(nullable = false)
     UnitOfMeasure unitOfMeasure;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     String name;
 
+    @Column(nullable = false)
+    BigDecimal targetQuantity = BigDecimal.ZERO;
+
+    public void changeTarget(@NonNull BigDecimal quantity) {
+        if (quantity.signum() < 0) {
+            throw new IllegalArgumentException("Target quantity cannot be negative");
+        }
+
+        unitOfMeasure.validate(quantity);
+        targetQuantity = quantity;
+    }
+
     protected Product(@NonNull String name, @NonNull UnitOfMeasure unitOfMeasure) {
-        this.name = name;
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("Product name must not be blank");
+        }
+
+        this.name = name.strip();
         this.unitOfMeasure = unitOfMeasure;
     }
 

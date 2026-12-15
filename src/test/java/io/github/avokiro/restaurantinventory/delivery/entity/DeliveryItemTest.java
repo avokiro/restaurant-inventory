@@ -32,7 +32,14 @@ class DeliveryItemTest {
         assertThat(deliveryItem.getRemainingQuantity()).isEqualTo(receivedQuantity);
     }
 
+    @Test
+    void create_whenPieceQuantityIsFractional_throwsIllegalArgumentException() {
+        var product = Product.create("Яйца", UnitOfMeasure.PIECE);
+        assertThatThrownBy(() -> DeliveryItem.create(new BigDecimal("1.5"), Instant.now(), product))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     private static Product newProduct() {
-        return new Product("name", UnitOfMeasure.KILOGRAM);
+        return Product.create("name", UnitOfMeasure.KILOGRAM);
     }
 }

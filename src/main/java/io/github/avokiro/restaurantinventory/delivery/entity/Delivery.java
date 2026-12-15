@@ -1,13 +1,11 @@
 package io.github.avokiro.restaurantinventory.delivery.entity;
 
-import io.github.avokiro.restaurantinventory.delivery.dto.DeliveryItemDto;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.experimental.FieldDefaults;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
 import java.util.HashSet;
@@ -18,8 +16,7 @@ import java.util.UUID;
 @Entity
 @Table(
         name = "deliveries",
-        indexes = @Index(name = "idx_delivery_number", columnList = "number", unique = true),
-        check = @CheckConstraint(name = "ck_deliveries_positive_number", constraint = "number > 0")
+        indexes = @Index(name = "idx_delivery_number", columnList = "number", unique = true)
 )
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @FieldDefaults(level = AccessLevel.PRIVATE)
@@ -31,8 +28,7 @@ public class Delivery {
     @Column(nullable = false, updatable = false)
     int number;
 
-    @CreationTimestamp
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     Instant createdAt;
 
     @Getter(AccessLevel.NONE)
@@ -40,6 +36,10 @@ public class Delivery {
     Set<DeliveryItem> items;
 
     protected Delivery(int number, @NonNull Set<DeliveryItem> items) {
+        this(number, items, Instant.now());
+    }
+
+    private Delivery(int number, @NonNull Set<DeliveryItem> items, @NonNull Instant createdAt) {
         if (number <= 0) {
             throw new IllegalArgumentException("Delivery number cannot be less or equal zero");
         }
@@ -48,9 +48,14 @@ public class Delivery {
             throw new IllegalArgumentException("Items cannot be empty");
         }
 
+        this.createdAt = createdAt;
         this.number = number;
         this.items = new HashSet<>(items);
         this.items.forEach(item -> item.setDelivery(this));
+    }
+
+    public static Delivery create(int number, Set<DeliveryItem> items, Instant createdAt) {
+        return new Delivery(number, items, createdAt);
     }
 
     public static Delivery create(int number, Set<DeliveryItem> items) {

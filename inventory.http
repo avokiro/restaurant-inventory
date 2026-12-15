@@ -1,0 +1,61 @@
+@host = http://127.0.0.1:8080
+@password = inventory
+
+### Добавить продукт
+POST {{host}}/products
+Authorization: Basic admin {{password}}
+Content-Type: application/json
+
+{
+  "name": "Яйца",
+  "unitOfMeasure": "PIECE",
+  "targetQuantity": 24
+}
+
+> {% client.global.set("productId", response.body.id); %}
+
+### Добавить рецепт
+POST {{host}}/dishes
+Authorization: Basic admin {{password}}
+Content-Type: application/json
+
+{
+  "name": "Глазунья",
+  "ingredients": { "{{productId}}": 2 }
+}
+
+> {% client.global.set("dishId", response.body); %}
+
+### Принять две партии
+POST {{host}}/delivery/register
+Authorization: Basic admin {{password}}
+Content-Type: application/json
+
+{
+  "number": 1,
+  "items": [
+    { "productId": {{productId}}, "amount": 3, "shelfLifeHours": 24 },
+    { "productId": {{productId}}, "amount": 2, "shelfLifeHours": 72 }
+  ]
+}
+
+### В предложениях появится глазунья
+GET {{host}}/stock/offers
+Authorization: Basic admin {{password}}
+
+### Две порции потребуют три яйца из первой партии и одно из второй
+POST {{host}}/orders
+Authorization: Basic admin {{password}}
+Content-Type: application/json
+
+{
+  "items": { "{{dishId}}": 2 }
+}
+
+### Осталось одно яйцо, докупить нужно 23
+GET {{host}}/stock
+Authorization: Basic admin {{password}}
+
+### Для следующей порции не хватает одного яйца
+GET {{host}}/stock/stop-list
+Authorization: Basic admin {{password}}

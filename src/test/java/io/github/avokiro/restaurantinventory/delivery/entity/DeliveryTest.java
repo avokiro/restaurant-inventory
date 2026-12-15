@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class DeliveryTest {
     @Test
     void constructor_whenItemsAreValid_setsDeliveryOnEachItem() {
-        var product = new Product("name", UnitOfMeasure.KILOGRAM);
+        var product = Product.create("name", UnitOfMeasure.KILOGRAM);
         var item = new DeliveryItem(BigDecimal.ONE, Instant.now(), product);
         var delivery = new Delivery(1, Set.of(item));
 
@@ -33,7 +33,7 @@ class DeliveryTest {
     @ParameterizedTest
     @ValueSource(ints = {-1, 0})
     void constructor_whenNumberIsNotPositive_throwsIllegalArgumentException(int number) {
-        var product = new Product("name", UnitOfMeasure.KILOGRAM);
+        var product = Product.create("name", UnitOfMeasure.KILOGRAM);
         var item = new DeliveryItem(BigDecimal.ONE, Instant.now(), product);
 
         assertThatThrownBy(() -> new Delivery(number, Set.of(item)))
